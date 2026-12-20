@@ -20,7 +20,7 @@ android {
     ndkVersion = providers.gradleProperty("NDK_VERSION").getOrElse("30.0.16248370")
 
     defaultConfig {
-        applicationId = "com.v2ray.ang"
+        applicationId = "com.v2ray.ang.mine"
         minSdk = 24
         targetSdk = 37
         versionCode = 767
@@ -134,9 +134,16 @@ androidComponents {
     onVariants { variant ->
         val isFdroid = variant.productFlavors.any { it.first == "distribution" && it.second == "fdroid" }
         val distribution = if (isFdroid) "F-Droid" else "Play Store"
-        checkNotNull(variant.buildConfigFields) { "BuildConfig must be enabled for ${variant.name}" }.put(
+        val fields = checkNotNull(variant.buildConfigFields) { "BuildConfig must be enabled for ${variant.name}" }
+        fields.put(
             "DISTRIBUTION",
             BuildConfigField("String", "\"$distribution\"", null)
+        )
+        // Built-in subscription link, injected from the SUB_URL environment variable (GitHub Secret).
+        val subUrl = System.getenv("SUB_URL").orEmpty()
+        fields.put(
+            "SUB_URL",
+            BuildConfigField("String", "\"$subUrl\"", null)
         )
         val distributionSuffix = if (isFdroid) "-fdroid" else ""
         val abiVersionCodes = mapOf(
